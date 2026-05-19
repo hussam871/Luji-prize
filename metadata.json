@@ -1,0 +1,6 @@
+{
+  "name": "Eva's Surprise",
+  "description": "A beautiful surprise greeting card with an elegant photo gallery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

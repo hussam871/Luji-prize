@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To the warrior biscuit</title>
+  
+  <!-- Add Tailwind config for custom colors and fonts (MUST COME BEFORE CDN) -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              light: '#f5ebe0',
+              DEFAULT: '#d5bdaf',
+              dark: '#9a8c98',
+              text: '#4a4e69',
+              accent: '#c9a17a',
+              muted: '#9ca3af',
+              bg: '#fcfaf8'
+            }
+          },
+          fontFamily: {
+            dancing: ['"Dancing Script"', 'cursive'],
+            playpen: ['"Playpen Sans Arabic"', 'cursive'],
+            playwrite: ['"Playwrite GB S"', 'cursive'],
+            amiri: ['"Amiri"', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@400..700&family=Playpen+Sans+Arabic:wght@100..800&family=Playwrite+GB+S:ital,wght@0,100..400;1,100..400&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      color: #4a4e69;
+      background-image: url('./Bg/7f29667f0e92bea7a4c69a6845c71078.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .dot-pattern {
+      background-image: radial-gradient(#9a8c98 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Views */
+    .view-container {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      z-index: 10;
+    }
+
+    .view-container.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #welcome-view { transform: translateY(20px) scale(0.95); }
+    #welcome-view.active { transform: translateY(0) scale(1); }
+    
+    #password-view { transform: scale(0.95); z-index: 50; }
+    #password-view.active { transform: scale(1); }
+
+    #gallery-view { 
+      position: relative; 
+      min-height: 100vh; 
+      opacity: 0; 
+      display: none; 
+      pointer-events: none; 
+      padding: 1rem 0 5rem 0;
+    }
+    #gallery-view.active { opacity: 1; display: flex; pointer-events: auto; }
+
+    /* Custom Input Error */
+    .input-error {
+      border-color: #f87171 !important;
+      color: #ef4444 !important;
+    }
+    
+    .error-text {
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .error-text.show {
+      opacity: 1;
+    }
+
+    /* Gallery Scroll */
+    .gallery-scroll-container {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE/Edge */
+      cursor: grab;
+      user-select: none;
+    }
+    .gallery-scroll-container::-webkit-scrollbar {
+      display: none; /* Chrome/Safari */
+    }
+    .gallery-scroll-container.dragging {
+      cursor: grabbing;
+    }
+
+    /* Edge Stickers */
+    .edge-sticker {
+      position: absolute;
+      width: clamp(75px, 14vw, 130px);
+      height: auto;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.15));
+      opacity: 0;
+      animation: popIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(var(--final-scale)) rotate(var(--final-rotate)); }
+    }
+
+    /* Font Classes added from request */
+    .amiri-regular {
+      font-family: "Amiri", serif;
+      font-weight: 400;
+      font-style: normal;
+    }
+    .amiri-bold {
+      font-family: "Amiri", serif;
+      font-weight: 700;
+      font-style: normal;
+    }
+    .amiri-regular-italic {
+      font-family: "Amiri", serif;
+      font-weight: 400;
+      font-style: italic;
+    }
+    .amiri-bold-italic {
+      font-family: "Amiri", serif;
+      font-weight: 700;
+      font-style: italic;
+    }
+    .playpen-sans-arabic-regular {
+      font-family: "Playpen Sans Arabic", cursive;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      font-style: normal;
+    }
+    .dancing-script-regular {
+      font-family: "Dancing Script", cursive;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      font-style: normal;
+    }
+    .playwrite-gb-s-regular {
+      font-family: "Playwrite GB S", cursive;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      font-style: normal;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Overlays -->
+  <div class="fixed inset-0 bg-[#fcfaf8]/50 pointer-events-none mix-blend-overlay z-0"></div>
+  <div class="fixed inset-0 dot-pattern pointer-events-none mix-blend-multiply opacity-50 z-0"></div>
+
+  <!-- VIEW 1: WELCOME CARD -->
+  <div id="welcome-view" class="view-container active w-full p-4">
+    <div class="w-full max-w-[600px] min-h-[520px] bg-white/20 backdrop-blur-md border border-white/30 rounded-[40px] flex flex-col items-center p-8 md:p-12 shadow-lg">
+      <div class="w-64 h-64 md:w-72 md:h-72 bg-[#f5ebe0] rounded-[2rem] mb-8 flex items-center justify-center overflow-hidden relative border-4 border-white shadow-md flex-shrink-0">
+        <img src="./Images/giphy (1).gif" alt="Cute surprise gif" class="w-full h-full object-cover relative z-10" />
+      </div>
+      
+      <h1 class="text-4xl md:text-5xl mb-2 text-center text-[#9a8c98] dancing-script-regular">
+        Hello Princess <span class="playwrite-gb-s-regular text-[#c9a17a]">Lujain</span>
+      </h1>
+      <p class="text-lg opacity-70 mb-8 text-center playpen-sans-arabic-regular text-[#4a4e69]">
+        I made a surprise for you
+      </p>
+      
+      <button onclick="goToView('password')" class="px-10 py-3 bg-[#9a8c98] text-white rounded-full text-sm uppercase tracking-widest hover:bg-[#c9a17a] transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
+        Enter
+      </button>
+    </div>
+  </div>
+
+  <!-- VIEW 2: PASSWORD PROMPT -->
+  <div id="password-view" class="view-container fixed inset-0 bg-[#9a8c98]/20 flex items-center justify-center backdrop-blur-sm p-4">
+    <div class="w-full max-w-[400px] p-10 bg-white/20 backdrop-blur-md rounded-3xl border border-white/30 text-center shadow-lg">
+      <h2 class="dancing-script-regular text-4xl mb-6 text-[#4a4e69]">A Secret Key?</h2>
+      
+      <form id="password-form">
+        <div class="mb-6 relative">
+          <input 
+            type="password" 
+            id="password-input"
+            placeholder="Enter the code" 
+            class="w-full p-4 border-b-2 border-[#f5ebe0] outline-none text-center bg-transparent transition-all focus:border-[#c9a17a] text-[#4a4e69]"
+          />
+          <p id="password-error" class="error-text text-red-500 text-xs absolute -bottom-5 left-0 right-0">
+            Incorrect, try again! hint: 12122025
+          </p>
+        </div>
+        
+        <div class="flex gap-4 mt-8">
+          <button type="button" onclick="goToView('welcome')" class="flex-1 py-3 text-xs uppercase tracking-widest text-[#9ca3af] hover:text-[#4a4e69] transition-colors">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-3 bg-[#c9a17a] hover:bg-[#c29468] transition-colors text-white rounded-xl text-xs uppercase tracking-widest font-bold shadow-md">
+            Unlock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW 3: MAIN GALLERY -->
+  <div id="gallery-view" class="w-full z-20 flex-col items-center overflow-x-hidden">
+    <div class="w-full relative py-8 mb-12 flex flex-col justify-center mt-6">
+      
+      <!-- Header Card -->
+      <div id="header-card" class="w-[90%] max-w-2xl mx-auto mb-16 p-8 md:p-12 rounded-3xl bg-white/20 backdrop-blur-md border border-white/30 text-center relative shadow-lg transform translate-y-4 opacity-0 transition-all duration-700 delay-300">
+        
+        <div id="stickers-container" class="absolute inset-0 pointer-events-none z-50"></div>
+        
+        <h2 class="dancing-script-regular text-4xl md:text-5xl mb-4 text-[#9a8c98] font-bold relative z-10">
+          To the warrior biscuit
+        </h2>
+        <p class="playpen-sans-arabic-regular text-lg md:text-xl text-[#9a8c98] relative z-10 opacity-80">
+          To express how proud I'm of you ...
+        </p>
+      </div>
+
+      <!-- Auto Scroll Gallery -->
+      <div class="w-full relative mb-8 overflow-hidden group">
+        <div id="scroll-wrapper" class="gallery-scroll-container w-full flex py-2">
+          <div id="scroll-content" class="flex w-max shrink-0 py-2">
+            <!-- Images injected via JS -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- Downward Arrow with floating effect -->
+      <div class="w-full flex justify-center mt-4 mb-16">
+        <button onclick="scrollToNext()" class="animate-bounce p-3 rounded-full bg-white/30 backdrop-blur-sm border border-white/40 text-[#c9a17a] shadow-md hover:bg-white/50 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Additional Images Section -->
+      <div id="next-section" class="w-full flex flex-col items-center gap-16 pb-20">
+        <!-- Interactive Image -->
+        <img 
+          src="./Mess/1779111694623.png" 
+          alt="Click to see popup" 
+          class="w-auto h-auto max-w-[85vw] md:max-w-lg rounded-2xl shadow-xl cursor-pointer transition-transform duration-300 hover:scale-[1.02]"
+          onclick="openImagePopup('./Mess/1779168177488.png')"
+        />
+        
+        <!-- Bottom Image -->
+        <img 
+          src="./Mess/1779168470275.png" 
+          alt="Bottom memory" 
+          class="w-auto h-auto max-w-[90vw] md:max-w-xl rounded-2xl shadow-lg"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE POPUP MODAL -->
+  <div id="image-popup-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="relative max-w-[90vw] max-h-[90vh]">
+      <!-- Close Button (Glassmorphism top-left) -->
+      <button onclick="closeImagePopup()" class="absolute -top-4 -left-4 md:-top-5 md:-left-5 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white flex items-center justify-center shadow-lg hover:bg-white/30 transition-all font-bold text-2xl z-10">
+        &times;
+      </button>
+      
+      <!-- Popup Content -->
+      <img id="popup-modal-img" src="" alt="Popup image" class="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl border-4 border-white/20" />
+    </div>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    // Constants
+    const SECRET_PASSWORD = '12122025';
+
+    // Views
+    const views = {
+      'welcome': document.getElementById('welcome-view'),
+      'password': document.getElementById('password-view'),
+      'gallery': document.getElementById('gallery-view')
+    };
+
+    function goToView(viewId) {
+      Object.entries(views).forEach(([key, el]) => {
+        if (key === viewId) {
+          el.classList.add('active');
+          if(viewId === 'password') {
+            setTimeout(() => document.getElementById('password-input').focus(), 100);
+          }
+          if(viewId === 'gallery') {
+            initGallery();
+            setTimeout(() => {
+              const card = document.getElementById('header-card');
+              card.style.opacity = '1';
+              card.style.transform = 'translateY(0)';
+            }, 100);
+          }
+        } else {
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    function scrollToNext() {
+      const target = document.getElementById('next-section');
+      if(target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function openImagePopup(src) {
+      const modal = document.getElementById('image-popup-modal');
+      const img = document.getElementById('popup-modal-img');
+      img.src = src;
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100', 'pointer-events-auto');
+    }
+
+    function closeImagePopup() {
+      const modal = document.getElementById('image-popup-modal');
+      modal.classList.remove('opacity-100', 'pointer-events-auto');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    // Password logic
+    document.getElementById('password-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('password-input');
+      const errorMsg = document.getElementById('password-error');
+      
+      if (input.value.toLowerCase() === SECRET_PASSWORD) {
+        input.classList.remove('input-error');
+        errorMsg.classList.remove('show');
+        goToView('gallery');
+      } else {
+        input.classList.add('input-error');
+        errorMsg.classList.add('show');
+        setTimeout(() => {
+          input.classList.remove('input-error');
+          errorMsg.classList.remove('show');
+        }, 2000);
+      }
+    });
+
+    // Gallery initialization
+    const allGalleryImages = [
+      './Images/1778924050403.png',
+      './Images/1778914679504.png',
+      './Images/IMG-20260513-WA0016.jpg',
+      './Images/IMG-20260513-WA0009.jpg',
+      './Images/IMG-20260511-WA0038.jpg',
+      './Images/20260501_221942.jpg',
+      './Images/IMG-20260505-WA0002.jpg',
+      './Images/IMG-20260406-WA0002.jpg',
+      './Images/IMG-20260408-WA0017.jpg'
+    ];
+    
+    // Duplicate for infinite scroll effect
+    const mappedImages = [...allGalleryImages, ...allGalleryImages];
+
+    const allStickers = [
+      './Stickers/1779111837017.png',
+      './Stickers/1779111903792.png',
+      './Stickers/1779112101829.png',
+      './Stickers/1779112188999.png',
+      './Stickers/1779112212989.png',
+      './Stickers/1779112229126.png',
+      './Stickers/1779112256411.png',
+      './Stickers/1779112285747.png',
+      './Stickers/1779112313253.png',
+      './Stickers/1779112334224.png',
+      './Stickers/1779112357290.png'
+    ];
+
+    let galleryInitialized = false;
+
+    function initGallery() {
+      if (galleryInitialized) return;
+      galleryInitialized = true;
+
+      // Inject Gallery Images
+      const content = document.getElementById('scroll-content');
+      mappedImages.forEach((imgUrl, i) => {
+        const item = document.createElement('div');
+        item.className = 'h-48 md:h-72 flex-shrink-0 mx-4 rounded-xl p-2 md:p-3 bg-white/20 backdrop-blur-md border border-white/30 overflow-hidden';
+        
+        const inner = document.createElement('div');
+        inner.className = 'w-full h-full rounded-lg overflow-hidden relative overflow-hidden';
+        
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.alt = `Memory ${i}`;
+        img.className = 'h-full w-auto max-w-none min-w-full object-cover transition-transform duration-700 hover:scale-110 pointer-events-none';
+        img.draggable = false;
+        
+        inner.appendChild(img);
+        item.appendChild(inner);
+        content.appendChild(item);
+      });
+
+      // Gallery Auto Scroll Logic
+      const scrollWrapper = document.getElementById('scroll-wrapper');
+      let isInteracting = false;
+      let isDragging = false;
+      let startX = 0;
+      let scrollLeftPos = 0;
+      let animationFrameId;
+
+      function scrollLoop() {
+        if (!isInteracting && !isDragging) {
+          const halfWidth = content.scrollWidth / 2;
+          scrollWrapper.scrollLeft += 1;
+          if (scrollWrapper.scrollLeft >= halfWidth) {
+            scrollWrapper.scrollLeft -= halfWidth;
+          }
+        }
+        animationFrameId = requestAnimationFrame(scrollLoop);
+      }
+      animationFrameId = requestAnimationFrame(scrollLoop);
+
+      // Mouse drag events
+      scrollWrapper.addEventListener('mousedown', (e) => {
+        isInteracting = true;
+        isDragging = true;
+        startX = e.pageX - scrollWrapper.offsetLeft;
+        scrollLeftPos = scrollWrapper.scrollLeft;
+        scrollWrapper.classList.add('dragging');
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+        isInteracting = false;
+        scrollWrapper.classList.remove('dragging');
+      });
+
+      scrollWrapper.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const x = e.pageX - scrollWrapper.offsetLeft;
+        const walk = (x - startX) * 2;
+        scrollWrapper.scrollLeft = scrollLeftPos - walk;
+      });
+
+      scrollWrapper.addEventListener('mouseenter', () => isInteracting = true);
+      scrollWrapper.addEventListener('mouseleave', () => {
+        isInteracting = false;
+        isDragging = false;
+        scrollWrapper.classList.remove('dragging');
+      });
+      scrollWrapper.addEventListener('touchstart', () => isInteracting = true);
+      scrollWrapper.addEventListener('touchend', () => isInteracting = false);
+
+      // Inject Stickers dynamically to surround card with exactly 20px gap
+      const stickersContainer = document.getElementById('stickers-container');
+      
+      // Shuffle exactly 11 stickers
+      let list = [...allStickers];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+
+      const stickerElements = list.map((src) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.className = 'edge-sticker';
+        
+        // Disable scale variance to ensure exact 20px gap is maintained
+        img.style.setProperty('--final-scale', 1);
+        const rotate = (Math.random() - 0.5) * 40;
+        img.style.setProperty('--final-rotate', `${rotate}deg`);
+        img.style.animationDelay = `${Math.random() * 1.5}s`;
+        
+        stickersContainer.appendChild(img);
+        return img;
+      });
+
+      function layoutStickers() {
+        const rect = stickersContainer.getBoundingClientRect();
+        const w = rect.width;
+        if (w === 0) return;
+        const h = rect.height;
+        
+        const perimeter = 2 * (w + h);
+        const numStickers = list.length; // exactly 11
+        const step = perimeter / numStickers;
+        
+        // Center-to-center distance is `step`. 
+        // Edge-to-edge gap should be exactly 20px. 
+        // Therefore, width = step - 20.
+        const targetWidth = Math.max(30, step - 20); 
+        
+        stickerElements.forEach((img, i) => {
+          let d = i * step;
+          let x, y;
+          if (d <= w) {
+            x = d; y = 0;
+          } else if (d <= w + h) {
+            x = w; y = d - w;
+          } else if (d <= 2 * w + h) {
+            x = w - (d - (w + h)); y = h;
+          } else {
+            x = 0; y = h - (d - (2 * w + h));
+          }
+          
+          img.style.left = `${(x / w) * 100}%`;
+          img.style.top = `${(y / h) * 100}%`;
+          img.style.width = `${targetWidth}px`;
+        });
+      }
+
+      layoutStickers();
+      window.addEventListener('resize', layoutStickers);
+    }
+
+    // Go to welcome view by default on load
+    goToView('welcome');
+  </script>
+</body>
+</html>
+
